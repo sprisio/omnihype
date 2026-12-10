@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, LogOut, RefreshCw, X } from 'lucide-react';
@@ -33,13 +33,17 @@ const STATUS_OPTIONS: readonly InquiryStatus[] = ['new', 'reviewed', 'archived']
 
 export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProps) {
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+  const [partnerKeyInput, setPartnerKeyInput] = useState('');
+  const [partnerKey, setPartnerKey] = useState<string | null>(null);
   const [inquiries, setInquiries] = useState<SavedInquiryItem[]>([]);
   const [filter, setFilter] = useState<'all' | InquiryRole>('all');
   const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
+
+  const isAuthenticated = isFirebaseConfigured ? Boolean(user) : Boolean(partnerKey);
 
   useEffect(() => {
     if (!auth) {
@@ -53,38 +57,68 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
     return unsubscribe;
   }, []);
 
-  const fetchInquiries = useCallback(async () => {
-    if (!auth?.currentUser) {
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setForbidden(false);
-    try {
-      const response = await authFetch('/api/inquiries');
-      const payload = (await response.json().catch(() => null)) as {
-        inquiries?: SavedInquiryItem[];
-        error?: string;
-      } | null;
-
-      if (response.status === 403) {
-        setForbidden(true);
-        setInquiries([]);
-        return;
+  const authorizedRequest = useCallback(
+    async (input: string, init: RequestInit = {}, explicitPartnerKey?: string): Promise<Response> => {
+      if (isFirebaseConfigured) {
+        return authFetch(input, init);
       }
 
-      if (!response.ok) {
-        setError(payload?.error ?? 'Unable to load inquiries right now.');
-        return;
+      const activeKey = explicitPartnerKey ?? partnerKey;
+      if (!activeKey) {
+        throw new Error('Partner access key required.');
       }
 
-      setInquiries(payload?.inquiries ?? []);
-    } catch {
-      setError('Unable to reach the representation desk right now.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      const headers = new Headers(init.headers);
+      headers.set('X-Partner-Key', activeKey);
+      if (typeof init.body === 'string' && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+      return fetch(input, { ...init, headers });
+    },
+    [partnerKey]
+  );
+
+  const fetchInquiries = useCallback(
+    async (explicitPartnerKey?: string): Promise<boolean> => {
+      if (isFirebaseConfigured && !auth?.currentUser) {
+        return false;
+      }
+      if (!isFirebaseConfigured && !(explicitPartnerKey ?? partnerKey)) {
+        return false;
+      }
+
+      setLoading(true);
+      setError(null);
+      setForbidden(false);
+      try {
+        const response = await authorizedRequest('/api/inquiries', {}, explicitPartnerKey);
+        const payload = (await response.json().catch(() => null)) as {
+          inquiries?: SavedInquiryItem[];
+          error?: string;
+        } | null;
+
+        if (response.status === 403 && isFirebaseConfigured) {
+          setForbidden(true);
+          setInquiries([]);
+          return false;
+        }
+
+        if (!response.ok) {
+          setError(payload?.error ?? 'Unable to load inquiries right now.');
+          return false;
+        }
+
+        setInquiries(payload?.inquiries ?? []);
+        return true;
+      } catch {
+        setError('Unable to reach the representation desk right now.');
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [authorizedRequest, partnerKey]
+  );
 
   useEffect(() => {
     if (!isOpen) {
@@ -108,6 +142,13 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
   }, [isOpen, onClose]);
 
   useEffect(() => {
+    if (!isFirebaseConfigured) {
+      if (isOpen && partnerKey) {
+        void fetchInquiries();
+      }
+      return;
+    }
+
     if (isOpen && user) {
       void fetchInquiries();
     } else if (!user) {
@@ -115,7 +156,7 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
       setForbidden(false);
       setError(null);
     }
-  }, [isOpen, user, fetchInquiries]);
+  }, [isOpen, user, partnerKey, fetchInquiries]);
 
   const handleSignIn = async () => {
     setError(null);
@@ -126,8 +167,27 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
     }
   };
 
+  const handlePartnerKeySubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = partnerKeyInput.trim();
+    if (!trimmed) {
+      setError('Enter your partner access key to continue.');
+      return;
+    }
+
+    const ok = await fetchInquiries(trimmed);
+    if (ok) {
+      setPartnerKey(trimmed);
+      setPartnerKeyInput('');
+    }
+  };
+
   const handleSignOut = async () => {
-    await logOut();
+    if (isFirebaseConfigured) {
+      await logOut();
+    }
+    setPartnerKey(null);
+    setPartnerKeyInput('');
     setInquiries([]);
     setForbidden(false);
     setError(null);
@@ -137,7 +197,7 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
     setUpdatingId(id);
     setError(null);
     try {
-      const response = await authFetch(`/api/inquiries/${id}`, {
+      const response = await authorizedRequest(`/api/inquiries/${id}`, {
         method: 'PATCH',
         body: JSON.stringify({ status }),
       });
@@ -204,10 +264,10 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
               </div>
 
               <div className="flex items-center gap-2">
-                {user && (
+                {isAuthenticated && (
                   <button
                     type="button"
-                    onClick={handleSignOut}
+                    onClick={() => void handleSignOut()}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/65 hover:text-white transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -231,33 +291,75 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Loading partner access...</span>
                 </div>
-              ) : !isFirebaseConfigured ? (
-                <div className="py-8 space-y-4">
-                  <p className="text-[15px] leading-relaxed text-white/80 max-w-[48ch]">
-                    Partner sign-in is only available when Firebase Authentication and the backend
-                    API are configured for this environment.
-                  </p>
-                </div>
-              ) : !user ? (
-                <div className="py-8 space-y-6">
-                  <p className="text-[15px] leading-relaxed text-white/75 max-w-[46ch]">
-                    Sign in with your authorized Omnihype Media partner account to review incoming
-                    creator applications and brand briefs.
-                  </p>
-                  {error && (
-                    <p role="alert" className="text-[13px] text-[#FF8A8E]">
-                      {error}
+              ) : !isAuthenticated ? (
+                isFirebaseConfigured ? (
+                  <div className="py-8 space-y-6">
+                    <p className="text-[15px] leading-relaxed text-white/75 max-w-[46ch]">
+                      Sign in with your authorized Omnihype Media partner account to review incoming
+                      creator applications and brand briefs.
                     </p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleSignIn}
-                    className="rounded-full border border-white bg-white px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-black hover:bg-[#C81E25] hover:border-[#C81E25] hover:text-white transition-colors duration-200 cursor-pointer"
-                  >
-                    Sign In with Google
-                  </button>
-                </div>
-              ) : forbidden ? (
+                    {error && (
+                      <p role="alert" className="text-[13px] text-[#FF8A8E]">
+                        {error}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleSignIn()}
+                      className="rounded-full border border-white bg-white px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-black hover:bg-[#C81E25] hover:border-[#C81E25] hover:text-white transition-colors duration-200 cursor-pointer"
+                    >
+                      Sign In with Google
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={(e) => void handlePartnerKeySubmit(e)} className="py-4 space-y-5 max-w-[440px]">
+                    <p className="text-[15px] leading-relaxed text-white/75">
+                      Enter your Omnihype Media partner access key to view incoming creator
+                      applications and brand briefs.
+                    </p>
+
+                    {error && (
+                      <div
+                        role="alert"
+                        className="border border-[#C81E25]/60 bg-[#C81E25]/12 px-4 py-3 text-[13px] text-[#FF8A8E]"
+                      >
+                        {error}
+                      </div>
+                    )}
+
+                    <div>
+                      <label
+                        htmlFor="partner-access-key"
+                        className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75"
+                      >
+                        Partner Access Key
+                      </label>
+                      <input
+                        id="partner-access-key"
+                        type="password"
+                        autoComplete="current-password"
+                        disabled={loading}
+                        value={partnerKeyInput}
+                        onChange={(e) => {
+                          setPartnerKeyInput(e.target.value);
+                          setError(null);
+                        }}
+                        placeholder="Enter access key"
+                        className="mt-2 w-full bg-[#181818] border border-[#2A2A2A] px-4 py-3 text-[14px] text-white placeholder:text-white/35 focus:border-white focus:outline-none transition-colors disabled:opacity-60"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-white bg-white px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-black hover:bg-[#C81E25] hover:border-[#C81E25] hover:text-white transition-colors duration-200 cursor-pointer disabled:opacity-60"
+                    >
+                      {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>{loading ? 'Unlocking...' : 'Unlock Partner Desk'}</span>
+                    </button>
+                  </form>
+                )
+              ) : forbidden && user ? (
                 <div className="py-8 space-y-4">
                   <p className="text-[15px] text-white/85">
                     Signed in as <span className="font-semibold text-white">{user.email}</span>.
