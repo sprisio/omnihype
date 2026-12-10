@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --color-cream: #F4F3EE;
+  --color-ink: #0D1117;
+  --color-void: #000000;
+  --color-charcoal: #111111;
+  --color-popover: #181818;
+  --color-popover-border: #2A2A2A;
+  --color-crimson: #C81E25;
+  --color-muted-grey: #525252;
+  --color-footer-muted: #777777;
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #000000;
+    color: #0D1117;
+    overflow-x: clip;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  body {
+    overflow-x: clip;
+    margin: 0;
+  }
+}

@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import { Navbar } from './components/Navbar';
+import { HeroSection } from './components/HeroSection';
+import { KineticManifesto } from './components/KineticManifesto';
+import { ServicesStrip } from './components/ServicesStrip';
+import { PhilosophySection } from './components/PhilosophySection';
+import { FooterSection } from './components/FooterSection';
+import { InquiryModal } from './components/InquiryModal';
+import { useLenis } from './hooks/useLenis';
+import type { InquiryRole } from './utils/editorialLogic';
+
+export default function App() {
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [inquiryRole, setInquiryRole] = useState<InquiryRole>('creator');
+  useLenis({ locked: inquiryOpen });
+
+  const handleOpenInquiry = (role: InquiryRole) => {
+    setInquiryRole(role);
+    setInquiryOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#000000] text-[#0D1117]">
+      <Navbar />
+      <main>
+        <HeroSection />
+        <KineticManifesto />
+        <ServicesStrip />
+        <PhilosophySection />
+      </main>
+      <FooterSection onOpenInquiry={handleOpenInquiry} />
+      <InquiryModal
+        isOpen={inquiryOpen}
+        initialRole={inquiryRole}
+        onClose={() => setInquiryOpen(false)}
+      />
+    </div>
+  );
+}
