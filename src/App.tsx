@@ -6,13 +6,15 @@ import { ServicesStrip } from './components/ServicesStrip';
 import { PhilosophySection } from './components/PhilosophySection';
 import { FooterSection } from './components/FooterSection';
 import { InquiryModal } from './components/InquiryModal';
+import { AdminInquiriesModal } from './components/AdminInquiriesModal';
 import { useLenis } from './hooks/useLenis';
 import type { InquiryRole } from './utils/editorialLogic';
 
 export default function App() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [partnerDeskOpen, setPartnerDeskOpen] = useState(false);
   const [inquiryRole, setInquiryRole] = useState<InquiryRole>('creator');
-  useLenis({ locked: inquiryOpen });
+  useLenis({ locked: inquiryOpen || partnerDeskOpen });
 
   const handleOpenInquiry = (role: InquiryRole) => {
     setInquiryRole(role);
@@ -28,11 +30,18 @@ export default function App() {
         <ServicesStrip />
         <PhilosophySection />
       </main>
-      <FooterSection onOpenInquiry={handleOpenInquiry} />
+      <FooterSection
+        onOpenInquiry={handleOpenInquiry}
+        onOpenPartnerDesk={() => setPartnerDeskOpen(true)}
+      />
       <InquiryModal
         isOpen={inquiryOpen}
         initialRole={inquiryRole}
         onClose={() => setInquiryOpen(false)}
+      />
+      <AdminInquiriesModal
+        isOpen={partnerDeskOpen}
+        onClose={() => setPartnerDeskOpen(false)}
       />
     </div>
   );

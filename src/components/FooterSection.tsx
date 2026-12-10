@@ -6,6 +6,7 @@ import type { InquiryRole } from '../utils/editorialLogic';
 
 interface FooterSectionProps {
   onOpenInquiry: (role: InquiryRole) => void;
+  onOpenPartnerDesk: () => void;
 }
 
 const WORDMARK_LETTERS = ['O', 'M', 'N', 'I', 'H', 'Y', 'P', 'E'] as const;
@@ -48,7 +49,7 @@ const wordmarkLetterVariants = {
   },
 };
 
-export function FooterSection({ onOpenInquiry }: FooterSectionProps) {
+export function FooterSection({ onOpenInquiry, onOpenPartnerDesk }: FooterSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [joinMenuOpen, setJoinMenuOpen] = useState(false);
   const joinMenuRef = useRef<HTMLDivElement | null>(null);
@@ -243,14 +244,23 @@ export function FooterSection({ onOpenInquiry }: FooterSectionProps) {
         </div>
 
         {/* Middle Metadata Row */}
-        <div className="border-t border-white/[0.12] pt-8 pb-10 md:pb-14 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 sm:gap-12 text-[13px] md:text-[14px]">
-          <a
-            href="mailto:hello@omnihypemedia.com"
-            className="text-white/90 hover:text-[#C81E25] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25]"
+        <div className="border-t border-white/[0.12] pt-8 pb-10 md:pb-14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-8 text-[13px] md:text-[14px]">
+          <button
+            type="button"
+            onClick={onOpenPartnerDesk}
+            className="self-start text-[#777777] hover:text-white transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25]"
           >
-            hello@omnihypemedia.com
-          </a>
-          <p className="text-[#777777]">©2026 Omnihype Media. All rights reserved.</p>
+            Partner Desk
+          </button>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-12">
+            <a
+              href="mailto:hello@omnihypemedia.com"
+              className="text-white/90 hover:text-[#C81E25] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25]"
+            >
+              hello@omnihypemedia.com
+            </a>
+            <p className="text-[#777777]">©2026 Omnihype Media. All rights reserved.</p>
+          </div>
         </div>
 
         {/* Bottom Anchor: Edge-to-Edge Bold Serif OMNIHYPE with Repeating Blur Letter-by-Letter Reveal */}
