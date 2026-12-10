@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, LogOut, RefreshCw, X } from 'lucide-react';
-import { auth, authFetch, logOut, signInWithGoogle } from '../lib/firebase';
+import {
+  auth,
+  authFetch,
+  isFirebaseConfigured,
+  logOut,
+  signInWithGoogle,
+} from '../lib/firebase';
 import type { InquiryRole } from '../utils/editorialLogic';
 import type { InquiryStatus } from '../utils/inquiryApi';
 
@@ -36,6 +42,10 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
   const [forbidden, setForbidden] = useState(false);
 
   useEffect(() => {
+    if (!auth) {
+      setAuthReady(true);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
@@ -44,7 +54,7 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
   }, []);
 
   const fetchInquiries = useCallback(async () => {
-    if (!auth.currentUser) {
+    if (!auth?.currentUser) {
       return;
     }
     setLoading(true);
@@ -220,6 +230,13 @@ export function AdminInquiriesModal({ isOpen, onClose }: AdminInquiriesModalProp
                 <div className="py-12 flex items-center justify-center text-white/60 gap-2 text-[14px]">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Loading partner access...</span>
+                </div>
+              ) : !isFirebaseConfigured ? (
+                <div className="py-8 space-y-4">
+                  <p className="text-[15px] leading-relaxed text-white/80 max-w-[48ch]">
+                    Partner sign-in is only available when Firebase Authentication and the backend
+                    API are configured for this environment.
+                  </p>
                 </div>
               ) : !user ? (
                 <div className="py-8 space-y-6">

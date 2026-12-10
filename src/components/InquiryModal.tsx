@@ -98,7 +98,7 @@ export function InquiryModal({ isOpen, initialRole, onClose }: InquiryModalProps
         'Content-Type': 'application/json',
       };
 
-      if (auth.currentUser) {
+      if (auth?.currentUser) {
         try {
           const token = await auth.currentUser.getIdToken();
           headers['Authorization'] = `Bearer ${token}`;
