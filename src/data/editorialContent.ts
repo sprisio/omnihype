@@ -22,46 +22,23 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 export const HERO_POLAROID_SLIDES: readonly PolaroidSlide[] = [
   {
-    id: 'creator-studio',
-    src: '/src/assets/images/polaroid_creator_studio_1796907706623.jpg',
-    alt: 'Editorial creator portrait in a sunlit architectural concrete loft studio',
-    caption: 'Sloane Mercer',
-    location: 'NYC',
+    id: 'creators-influencers',
+    src: '/assets/aistudio/GET_SPONSERED_4ad73af2.jpg',
+    alt: 'Get Sponsored — Omnihype Media creator and influencer representation',
+    caption: 'CREATORS / INFLUENCERS',
+    role: 'creator',
+    frameBgClass: 'bg-[#000000]',
+    imageClassName:
+      'w-full h-full object-cover object-[48.5%_50%] [clip-path:inset(3.2%_23.5%_4.2%_21.8%)] -translate-x-[4%] scale-[1.12] select-none',
   },
   {
-    id: 'campaign-shoot',
-    src: '/src/assets/images/polaroid_campaign_shoot_1796907708547.jpg',
-    alt: 'Behind-the-scenes luxury fashion campaign shoot on a sunlit Parisian studio set',
-    caption: 'Maison Valeur',
-    location: 'PARIS',
-  },
-  {
-    id: 'cultural-icon',
-    src: '/src/assets/images/polaroid_cultural_icon_1796907709516.jpg',
-    alt: 'Editorial film portrait of a digital stylist in a ribbed cream turtleneck against limestone',
-    caption: 'Marcus Osei',
-    location: 'LONDON',
-  },
-  {
-    id: 'podcast-set',
-    src: '/src/assets/images/polaroid_podcast_set_1796907710252.jpg',
-    alt: 'Modern walnut-and-plaster creator broadcast studio lounge during an interview recording',
-    caption: 'Signal Hour',
-    location: 'LA',
-  },
-  {
-    id: 'runway-backstage',
-    src: '/src/assets/images/polaroid_runway_backstage_1796907713044.jpg',
-    alt: 'Candid high-fashion backstage lookbook moment of talent adjusting structured monochrome outerwear',
-    caption: 'Runway Press',
-    location: 'MILAN',
-  },
-  {
-    id: 'product-atelier',
-    src: '/src/assets/images/polaroid_product_atelier_1796907714742.jpg',
-    alt: 'Minimalist creator-owned fragrance and vessel collection displayed on honed travertine stone',
-    caption: 'Noir Atelier',
-    location: 'TOKYO',
+    id: 'brands',
+    src: '/assets/aistudio/Gemini_Generated_Image_rm49p6rm49p6rm49_98419347.png',
+    alt: 'Be the Brand they all notice in crowd — Omnihype Media brand partnerships',
+    caption: 'BRANDS',
+    role: 'brand',
+    frameBgClass: 'bg-white',
+    imageClassName: 'w-full h-full object-cover object-center select-none',
   },
 ];
 
@@ -144,8 +121,8 @@ export const FOOTER_NAV_LINKS: readonly NavItem[] = [
 ];
 
 export const FOOTER_SOCIAL_LINKS: readonly NavItem[] = [
-  { label: 'Instagram', href: 'https://instagram.com' },
+  { label: 'Instagram', href: 'https://www.instagram.com/omnihypemedia/' },
   { label: 'YouTube', href: 'https://youtube.com' },
   { label: 'LinkedIn', href: 'https://linkedin.com' },
-  { label: 'X', href: 'https://x.com' },
+  { label: 'X', href: 'https://x.com/Omnihype' },
 ];

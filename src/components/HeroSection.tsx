@@ -10,6 +10,7 @@ import { HERO_POLAROID_SLIDES } from '../data/editorialContent';
 import {
   getActivePolaroidPair,
   getNextCycleIndex,
+  type InquiryRole,
   type PolaroidSlide,
 } from '../utils/editorialLogic';
 
@@ -25,7 +26,7 @@ interface PolaroidCardProps {
   rotationClass: string;
   zIndexClass: string;
   offsetClass: string;
-  onAdvance: () => void;
+  onCardClick: () => void;
   testId: string;
 }
 
@@ -34,7 +35,7 @@ function PolaroidCard({
   rotationClass,
   zIndexClass,
   offsetClass,
-  onAdvance,
+  onCardClick,
   testId,
 }: PolaroidCardProps) {
   const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
@@ -43,12 +44,18 @@ function PolaroidCard({
   return (
     <button
       type="button"
-      onClick={onAdvance}
-      aria-label={`View next editorial campaign photo (current: ${slide.caption})`}
+      onClick={onCardClick}
+      aria-label={
+        slide.role
+          ? `Inquire for ${slide.caption}`
+          : `View next editorial campaign photo (current: ${slide.caption})`
+      }
       data-testid={testId}
-      className={`group text-left bg-white p-2.5 pb-9 sm:p-3 sm:pb-11 md:p-3.5 md:pb-12 shadow-[0_22px_50px_rgba(13,17,23,0.16)] ring-1 ring-[#0D1117]/[0.06] transition-transform duration-300 ease-out hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25] cursor-pointer ${rotationClass} ${zIndexClass} ${offsetClass}`}
+      className={`group text-left bg-white p-2.5 pb-6 sm:p-3 sm:pb-7 md:p-3.5 md:pb-8 shadow-[0_22px_50px_rgba(13,17,23,0.16)] ring-1 ring-[#0D1117]/[0.06] transition-transform duration-300 ease-out hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25] cursor-pointer ${rotationClass} ${zIndexClass} ${offsetClass}`}
     >
-      <div className="relative w-full aspect-[3/4] overflow-hidden bg-[#181818]">
+      <div
+        className={`relative w-full aspect-[3/4] overflow-hidden ${slide.frameBgClass ?? 'bg-[#181818]'}`}
+      >
         <AnimatePresence mode="sync" initial={false}>
           <motion.div
             key={slide.id}
@@ -60,9 +67,11 @@ function PolaroidCard({
           >
             {isBroken ? (
               <div className="w-full h-full flex flex-col justify-end p-4 bg-gradient-to-br from-[#232323] via-[#141414] to-[#0D1117] text-white">
-                <span className="text-[10px] tracking-[0.16em] uppercase text-[#C81E25] font-semibold">
-                  {slide.location}
-                </span>
+                {slide.location && (
+                  <span className="text-[10px] tracking-[0.16em] uppercase text-[#C81E25] font-semibold">
+                    {slide.location}
+                  </span>
+                )}
                 <span className="font-serif text-sm mt-1 text-white/90">{slide.caption}</span>
               </div>
             ) : (
@@ -76,29 +85,34 @@ function PolaroidCard({
                     [slide.src]: true,
                   }))
                 }
-                className="w-full h-full object-cover object-top scale-[1.04] select-none"
+                className={
+                  slide.imageClassName ?? 'w-full h-full object-cover object-top scale-[1.04] select-none'
+                }
               />
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <div className="pt-3 px-0.5 flex items-baseline gap-1.5 text-[10px] sm:text-[11px] leading-none">
-        <span className="font-medium tracking-[0.01em] text-[#0D1117]/80 whitespace-nowrap">
+      <div className="pt-3.5 px-0.5 flex items-baseline justify-between gap-2 leading-none">
+        <span className="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.09em] text-[#0D1117] group-hover:text-[#C81E25] transition-colors whitespace-nowrap">
           {slide.caption}
         </span>
-        <span aria-hidden="true" className="text-[#0D1117]/30">
-          ·
-        </span>
-        <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0D1117]/45 whitespace-nowrap">
-          {slide.location}
-        </span>
+        {slide.location && (
+          <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0D1117]/45 whitespace-nowrap">
+            {slide.location}
+          </span>
+        )}
       </div>
     </button>
   );
 }
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onSelectRole?: (role: InquiryRole) => void;
+}
+
+export function HeroSection({ onSelectRole }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [cycleIndex, setCycleIndex] = useState(0);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -115,19 +129,27 @@ export function HeroSection() {
   const rightCardRotate = useTransform(scrollYProgress, [0, 1], [0, 3.5]);
   const headlineY = useTransform(scrollYProgress, [0, 1], [0, 36]);
 
+  const shouldCycle = HERO_POLAROID_SLIDES.length > 2;
+
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !shouldCycle) {
       return;
     }
     const intervalId = window.setInterval(() => {
       setCycleIndex((prev) => getNextCycleIndex(prev, HERO_POLAROID_SLIDES.length));
     }, 3500);
     return () => window.clearInterval(intervalId);
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, shouldCycle]);
 
   const pair = getActivePolaroidPair(HERO_POLAROID_SLIDES, cycleIndex);
-  const handleManualAdvance = () => {
-    setCycleIndex((prev) => getNextCycleIndex(prev, HERO_POLAROID_SLIDES.length));
+  const handleCardAction = (slide: PolaroidSlide) => {
+    if (slide.role && onSelectRole) {
+      onSelectRole(slide.role);
+      return;
+    }
+    if (shouldCycle) {
+      setCycleIndex((prev) => getNextCycleIndex(prev, HERO_POLAROID_SLIDES.length));
+    }
   };
 
   return (
@@ -197,8 +219,8 @@ export function HeroSection() {
                       slide={pair.primary}
                       rotationClass="-rotate-4"
                       zIndexClass="relative z-10 hover:z-30"
-                      offsetClass="translate-x-4 -translate-y-4 sm:translate-x-6 sm:-translate-y-6 w-full"
-                      onAdvance={handleManualAdvance}
+                      offsetClass="translate-x-2 -translate-y-4 sm:translate-x-2 sm:-translate-y-6 w-full"
+                      onCardClick={() => handleCardAction(pair.primary)}
                       testId="polaroid-card-left"
                     />
                   </motion.div>
@@ -218,8 +240,8 @@ export function HeroSection() {
                       slide={pair.secondary}
                       rotationClass="rotate-5"
                       zIndexClass="relative z-20 hover:z-30"
-                      offsetClass="-translate-x-4 translate-y-6 sm:-translate-x-6 sm:translate-y-8 w-full"
-                      onAdvance={handleManualAdvance}
+                      offsetClass="-translate-x-2 translate-y-6 sm:-translate-x-2 sm:translate-y-8 w-full"
+                      onCardClick={() => handleCardAction(pair.secondary)}
                       testId="polaroid-card-right"
                     />
                   </motion.div>

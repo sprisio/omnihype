@@ -65,19 +65,36 @@ export function Navbar() {
         </a>
 
         <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-7 md:gap-10">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="group relative py-1.5 text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0D1117] hover:text-[#C81E25] focus-visible:text-[#C81E25] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none"
-            >
-              <span>{item.label}</span>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#C81E25] origin-left scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-200 ease-out"
-              />
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isContact = item.href === '#contact';
+
+            if (isContact) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  data-testid="nav-contact-cta"
+                  className="cta-shine-contact inline-flex items-center justify-center rounded-full border border-[#0D1117] bg-[#0D1117] px-4 py-1.5 text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.12em] text-[#F4F3EE] hover:bg-[#C81E25] hover:border-[#C81E25] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25] transition-colors duration-200 whitespace-nowrap shrink-0"
+                >
+                  <span className="relative z-10">{item.label}</span>
+                </a>
+              );
+            }
+
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                className="group relative py-1.5 text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0D1117] hover:text-[#C81E25] focus-visible:text-[#C81E25] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none"
+              >
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#C81E25] origin-left scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-200 ease-out"
+                />
+              </a>
+            );
+          })}
         </nav>
 
         <button
@@ -111,17 +128,24 @@ export function Navbar() {
             className="sm:hidden border-t border-[#0D1117]/10 bg-[#F4F3EE] px-6 py-4"
           >
             <ul className="flex flex-col divide-y divide-[#0D1117]/[0.08]">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0D1117] hover:text-[#C81E25] transition-colors"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isContact = item.href === '#contact';
+                return (
+                  <li key={item.label} className={isContact ? 'pt-3 pb-1' : ''}>
+                    <a
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={
+                        isContact
+                          ? 'cta-shine-contact inline-flex items-center justify-center rounded-full border border-[#0D1117] bg-[#0D1117] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F4F3EE] hover:bg-[#C81E25] hover:border-[#C81E25] transition-colors'
+                          : 'block py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0D1117] hover:text-[#C81E25] transition-colors'
+                      }
+                    >
+                      <span className={isContact ? 'relative z-10' : undefined}>{item.label}</span>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </motion.nav>
         )}

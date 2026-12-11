@@ -3,7 +3,10 @@ export interface PolaroidSlide {
   src: string;
   alt: string;
   caption: string;
-  location: string;
+  location?: string;
+  role?: InquiryRole;
+  frameBgClass?: string;
+  imageClassName?: string;
 }
 
 export interface PolaroidPair {

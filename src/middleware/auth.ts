@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { getAdminAuth } from '../lib/firebase-admin.ts';
 import { isAdminEmail } from '../utils/inquiryApi.ts';
 
 export interface AuthRequest extends Request {
@@ -25,6 +25,11 @@ export const requireAuth = async (
   }
 
   try {
+    const adminAuth = await getAdminAuth();
+    if (!adminAuth) {
+      res.status(503).json({ error: 'Partner authentication is not configured yet.' });
+      return;
+    }
     req.user = await adminAuth.verifyIdToken(token);
     next();
     return;
@@ -53,7 +58,10 @@ export const optionalAuth = async (
   }
 
   try {
-    req.user = await adminAuth.verifyIdToken(token);
+    const adminAuth = await getAdminAuth();
+    if (adminAuth) {
+      req.user = await adminAuth.verifyIdToken(token);
+    }
   } catch {
     // Public endpoint: ignore invalid optional tokens without leaking details
   }

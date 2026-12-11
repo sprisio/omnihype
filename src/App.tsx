@@ -25,7 +25,7 @@ export default function App() {
     <div className="min-h-screen bg-[#000000] text-[#0D1117]">
       <Navbar />
       <main>
-        <HeroSection />
+        <HeroSection onSelectRole={handleOpenInquiry} />
         <KineticManifesto />
         <ServicesStrip />
         <PhilosophySection />

@@ -122,19 +122,20 @@ export function FooterSection({ onOpenInquiry, onOpenPartnerDesk }: FooterSectio
             <div ref={joinMenuRef} className="mt-8 md:mt-10 relative inline-block">
               <button
                 type="button"
+                data-testid="footer-join-cta"
                 onClick={() => setJoinMenuOpen((open) => !open)}
                 aria-expanded={joinMenuOpen}
                 aria-controls="join-us-options"
                 className={`inline-flex items-center justify-center gap-2.5 rounded-full border border-white px-8 py-3.5 text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25] ${
                   joinMenuOpen
                     ? 'bg-white text-[#000000]'
-                    : 'bg-transparent text-white hover:bg-white hover:text-[#000000]'
+                    : 'cta-shine-join bg-transparent text-white hover:bg-white hover:text-[#000000]'
                 }`}
               >
-                <span>JOIN US</span>
+                <span className="relative z-10">JOIN US</span>
                 <ChevronDown
                   aria-hidden="true"
-                  className={`w-4 h-4 transition-transform duration-200 ${
+                  className={`relative z-10 w-4 h-4 transition-transform duration-200 ${
                     joinMenuOpen ? 'rotate-180' : 'rotate-0'
                   }`}
                 />
@@ -254,10 +255,10 @@ export function FooterSection({ onOpenInquiry, onOpenPartnerDesk }: FooterSectio
           </button>
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-12">
             <a
-              href="mailto:hello@omnihypemedia.com"
+              href="mailto:omnihypemedia@gmail.com"
               className="text-white/90 hover:text-[#C81E25] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E25]"
             >
-              hello@omnihypemedia.com
+              omnihypemedia@gmail.com
             </a>
             <p className="text-[#777777]">©2026 Omnihype Media. All rights reserved.</p>
           </div>
