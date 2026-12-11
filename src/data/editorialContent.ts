@@ -74,16 +74,6 @@ export const SERVICES_LIST: readonly ServiceItem[] = [
     ],
   },
   {
-    id: 'ip-merchandising',
-    label: 'IP & Merchandising',
-    title: 'IP & MERCHANDISING',
-    tagline: 'Converting audience affinity into owned consumer products and equity.',
-    paragraphs: [
-      'True independence starts when creators own the shelf. We incubate limited-edition capsules, co-founded CPG ventures, licensing lines, and direct-to-consumer flagship launches.',
-      'Our commercial partners handle supply chain vetting, cap-table advisory, and retail distribution so talent steps into founder seats with institutional backing.',
-    ],
-  },
-  {
     id: 'content-strategy',
     label: 'Content Strategy',
     title: 'CONTENT STRATEGY',

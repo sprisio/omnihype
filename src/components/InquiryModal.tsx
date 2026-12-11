@@ -246,9 +246,14 @@ export function InquiryModal({ isOpen, initialRole, onClose }: InquiryModalProps
                   </div>
 
                   <p className="text-[13.5px] leading-relaxed text-white/65">
-                    A senior partner will follow up at{' '}
-                    <span className="text-white/90">{submittedRecord.email}</span> within two
-                    business days.
+                    A senior partner will follow up from{' '}
+                    <a
+                      href="mailto:omnihypemedia@gmail.com"
+                      className="text-white/90 hover:text-[#C81E25] transition-colors"
+                    >
+                      omnihypemedia@gmail.com
+                    </a>{' '}
+                    within two business days.
                   </p>
 
                   <div className="pt-2">
